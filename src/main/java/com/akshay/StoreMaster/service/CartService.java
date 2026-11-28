@@ -42,14 +42,14 @@ public class CartService {
         log.info("Received addCart request for user: {}", addCartDTO.getUserId());
 
         Product product = productRepository.findById(addCartDTO.getProductId())
-                .orElseThrow(() ->
-                        new ProductNotFoundException("Product not found with ID: " + addCartDTO.getProductId()));
+                .orElseThrow(
+                        () -> new ProductNotFoundException("Product not found with ID: " + addCartDTO.getProductId()));
 
-        log.info("Fetched Product: id: {}, name: {}, price: {}", product.getId(), product.getName(), product.getPrice());
+        log.info("Fetched Product: id: {}, name: {}, price: {}", product.getId(), product.getName(),
+                product.getPrice());
 
         User user = userRepository.findById(addCartDTO.getUserId())
-                .orElseThrow(() ->
-                        new RuntimeException("User not found with ID " + addCartDTO.getUserId()));
+                .orElseThrow(() -> new RuntimeException("User not found with ID " + addCartDTO.getUserId()));
 
         log.info("Fetched User: id:{}", user.getId());
 
@@ -69,16 +69,17 @@ public class CartService {
         Optional<CartItem> existingItem = cart.getCartItemList().stream()
                 .filter(
                         item -> item.getProduct().getId()
-                                .equals(addCartDTO.getProductId())
-                )
+                                .equals(addCartDTO.getProductId()))
                 .findFirst();
 
         if (existingItem.isPresent()) {
             CartItem item = existingItem.get();
-            log.info("Product already in cart. Updating quantity. Old quantity: {}, adding: {}", item.getQuantity(), addCartDTO.getQuantity());
+            log.info("Product already in cart. Updating quantity. Old quantity: {}, adding: {}", item.getQuantity(),
+                    addCartDTO.getQuantity());
             item.setQuantity(item.getQuantity() + addCartDTO.getQuantity());
             item.setPrice(product.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
-            log.info("Updated CartItem: productId: {}, quantity: {}, price: {}", item.getProduct().getId(), item.getQuantity(), item.getPrice());
+            log.info("Updated CartItem: productId: {}, quantity: {}, price: {}", item.getProduct().getId(),
+                    item.getQuantity(), item.getPrice());
             cartItemRepository.save(item);
         } else {
             CartItem newItem = new CartItem();
@@ -89,14 +90,16 @@ public class CartService {
             log.info("item prize: {}", newItem.getPrice());
             newItem.setCart(cart);
             cart.getCartItemList().add(newItem);
-            log.info("Added new CartItem: productId:{}, quantity:{}, price:{}", product.getId(), addCartDTO.getQuantity(), newItem.getPrice());
+            log.info("Added new CartItem: productId:{}, quantity:{}, price:{}", product.getId(),
+                    addCartDTO.getQuantity(), newItem.getPrice());
         }
         for (CartItem item : cart.getCartItemList()) {
-            log.info("CartItem - Product ID: {}, Name: {}, Quantity: {}, Price: {}", item.getProduct().getId(), item.getProduct().getName(), item.getQuantity(), item.getPrice());
+            log.info("CartItem - Product ID: {}, Name: {}, Quantity: {}, Price: {}", item.getProduct().getId(),
+                    item.getProduct().getName(), item.getQuantity(), item.getPrice());
         }
 
-        BigDecimal total = cart.getCartItemList().stream().
-                map(CartItem::getPrice)
+        BigDecimal total = cart.getCartItemList().stream()
+                .map(item -> item == null ? BigDecimal.ZERO : item.getPrice())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         cart.setTotalPrice(total);
@@ -109,14 +112,13 @@ public class CartService {
     public CartResponseDTO viewCart(Long userId) {
         Cart cart = cartRepository.findByUserId(userId)
                 .orElseThrow(() -> new CartNotFoundException(
-                        "Cart not found for user with ID: " + userId
-                ));
+                        "Cart not found for user with ID: " + userId));
 
         List<CartItemDTO> cartItems = cart.getCartItemList().stream()
                 .map(item -> new CartItemDTO(
                         item.getProduct().getId(), item.getProduct().getName(),
-                        item.getQuantity(), item.getProduct().getPrice())
-                ).collect(Collectors.toList());
+                        item.getQuantity(), item.getProduct().getPrice()))
+                .collect(Collectors.toList());
 
         return new CartResponseDTO(cartItems, cart.getTotalPrice());
     }

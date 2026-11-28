@@ -8,13 +8,11 @@ import com.akshay.StoreMaster.exception.InvalidCredentialException;
 import com.akshay.StoreMaster.exception.UserAlreadyExistException;
 import com.akshay.StoreMaster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
