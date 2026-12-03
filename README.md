@@ -69,7 +69,7 @@ The application is built following RESTful principles with proper separation of 
 ## Technology Stack
 
 ### Core Framework
-- **Java 21** - Programming language
+- **Java 25** - Programming language
 - **Spring Boot 3.5.8** - Application framework
 - **Maven** - Build and dependency management
 
@@ -98,7 +98,7 @@ The application is built following RESTful principles with proper separation of 
 
 Before running the application, ensure you have:
 
-- **Java 21** or higher installed
+- **Java 25** or higher installed
 - **Maven 3.9.10** or higher
 - **PostgreSQL 13** (if running locally without Docker)
 - **Docker & Docker Compose** (for containerized deployment)
@@ -513,4 +513,3 @@ For questions or support, please contact the project maintainer.
 **Last Updated**: April 2026
 **Version**: 0.0.1-SNAPSHOT
 **Status**: Active Development
-

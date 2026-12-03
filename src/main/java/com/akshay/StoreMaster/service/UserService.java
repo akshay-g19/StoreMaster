@@ -1,6 +1,5 @@
 package com.akshay.StoreMaster.service;
 
-import com.akshay.StoreMaster.dto.EmailRequest;
 import com.akshay.StoreMaster.dto.UserLoginDTO;
 import com.akshay.StoreMaster.dto.UserRegistrationDTO;
 import com.akshay.StoreMaster.dto.UserResponseDTO;
@@ -9,16 +8,11 @@ import com.akshay.StoreMaster.exception.InvalidCredentialException;
 import com.akshay.StoreMaster.exception.UserAlreadyExistException;
 import com.akshay.StoreMaster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -49,13 +43,14 @@ public class UserService {
         return responseDTO;
     }
 
-    public void login(UserLoginDTO userLoginDTO) {
-        User checkUser = userRepository.findByEmail(userLoginDTO.email()).orElseThrow(() ->
-                new InvalidCredentialException("Invalid Credential Email is not valid"));
+    public User login(UserLoginDTO userLoginDTO) {
+        User checkUser = userRepository.findByEmail(userLoginDTO.email())
+                .orElseThrow(() -> new InvalidCredentialException("Invalid Credential Email is not valid"));
 
         if (!bCryptPasswordEncoder.matches(userLoginDTO.password(), checkUser.getPassword())) {
             throw new InvalidCredentialException("Invalid Credential: Password Mismatch");
         }
+        return checkUser;
     }
 
 }
